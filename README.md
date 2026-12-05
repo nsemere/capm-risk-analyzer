@@ -1,2 +1,6 @@
-# capm-risk-analyzer
-C++ stock risk and return analyzer: volatility, beta, CAPM
+# CAPM risk & return
+
+C++ stock risk and return analyzer: 
+* volatility
+* beta
+* CAPM
