@@ -1,20 +1,25 @@
-    //included packages
 #include <string>
 #include <iostream>
 #include <fstream>
 #include <cmath>
+#include <iomanip>
+
 using namespace std;
 
 const int MAX_ROWS = 350; //array size 
 
 
-    // P2: prototype
-int readPrices(std::string fileName, string dates[], double prices[]);
+
+
+    // P2: prototypes
+int readPrices(string fileName, string dates[], double prices[]);
+void computeReturns(double prices[], int n, double returns[]);
+
 
     // P3: main
 int main()
 {
-        //
+        // need comment
     string msftDates[MAX_ROWS];
     double msftPrices[MAX_ROWS];
 
@@ -31,9 +36,9 @@ int main()
     {
         cout << "error: row counts differ" << endl;
         return 1;
-    } // 
+    } // need comment
     
-        //date
+        // date
     for (int i = 0; i < n; i++)
     {        
         if (msftDates[i] != spyDates[i])
@@ -43,10 +48,21 @@ int main()
         }
     }
 
+    double msftReturns[MAX_ROWS];
+    double spyReturns[MAX_ROWS];
+
+    computeReturns(msftPrices, n, msftReturns);
+        cout << fixed << setprecision(6) << msftReturns[0] << endl;
+    computeReturns(spyPrices, n, spyReturns);
+        cout << fixed << setprecision(6) << spyReturns[0] << endl;
+
     return 0;
 }
 
-    // P4: define
+
+
+
+    // P4: definitions
 int readPrices(string fileName, string dates[], double prices[])
 {
     ifstream in(fileName);
@@ -72,11 +88,14 @@ int readPrices(string fileName, string dates[], double prices[])
         count++;
     }
 
-    
     in.close();
     return count;
 }
-
-
-
+void computeReturns(double prices[], int n, double returns[])
+{
+    for (int i = 1; i < n; i++)
+    {
+        returns[i - 1] = prices[i] / prices[i - 1] - 1;
+    }
+}
 
