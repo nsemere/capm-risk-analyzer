@@ -37,19 +37,25 @@ void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
 // ------------------ main ------------------
 int main()
 {
+    cout << "------------------------------------------------------------" << endl;
+    cout << "--------------------Cost of Equity (CAPM)-------------------" << endl;
+    cout << "------------------------------------------------------------" << endl;
+
     // ---------P1: data---------
     // read msft.csv and spy.csv into parrallel arrays
     string msftDates[MAX_ROWS];
     double msftPrices[MAX_ROWS];
 
     int n = readPrices("msft.csv", msftDates, msftPrices);
-    cout << "read [" << n << "] rows" << endl;
+    cout << "\nread [" << n << "] rows" << endl;
 
     double spyPrices[MAX_ROWS];
     string spyDates[MAX_ROWS];
 
     int m = readPrices("spy.csv", spyDates, spyPrices);
     cout << "read [" << m << "] rows" << endl;
+    cout << "success!\n" << endl;
+
 
     // both files must have the same number of rows
     if (n != m)
@@ -98,7 +104,7 @@ int main()
     // annualize (252 trading dd/yyyy): mean x 252, std dev x sqrt(252)
 
     cout << fixed << setprecision(6);
-    cout << "MSFT annual mean: " << msftMean * 252 << endl;
+    cout << "\nMSFT annual mean: " << msftMean * 252 << endl;
     cout << "MSFT annual volatility (SD):  " << msftSD * sqrt(252) << endl;
     cout << "SPY annual mean: " << spyMean * 252 << endl;
     cout << "SPY annual volatility (SD):  " << spySD * sqrt(252) << endl;
@@ -109,8 +115,9 @@ int main()
 
     // ---------P5: .html website---------
     writeResults(msftMean, msftSD, spyMean, spySD, beta, rf, costOfEquity, alpha);
+    cout << "------------------------------------------------------------" << endl;
     cout << "results written to results.html" << endl;
-    cout << "run 'open results.html' to open the website on any browser" << endl;
+    cout << "run 'open results.html' to open the website on any browser\n" << endl;
     
 
     return 0;
@@ -190,8 +197,9 @@ double getRiskFreeRate()
     double rf;
     do
     {
-        cout << "\nEnter risk-free rate as a decimal (0 to 0.20): ";
-        cin >> rf;  // up next...: bug fixes (non-numeric input/input validation)
+        cout << "------------------------------------------------------------" << endl;
+        cout << "Enter risk-free rate as a decimal (0 to 0.20): ";
+        cin >> rf;  // up next...: bug fixes (e.g., non-numeric input/input validation)
     } while (rf < 0 || rf > 0.20);
     return rf;
 }
@@ -215,13 +223,24 @@ void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
     out << "<tr><td>MSFT annual volatility</td><td>" << msftSD * sqrt(252) << "</td></tr>\n";
     out << "<tr><td>SPY annual mean</td><td>" << spyMean * 252 << "</td></tr>\n";
     out << "<tr><td>SPY annual volatility</td><td>" << spySD * sqrt(252) << "</td></tr>\n";
-    // up next...: beta, risk-free rate, cost of equity, alpha
+    out << "<tr><td>Beta</td><td>" << beta << "</td></tr>\n";
+    out << "<tr><td>Risk-free rate</td><td>" << rf << "</td></tr>\n";
+    out << "<tr><td>CAPM</td><td>" << costOfEquity << "</td></tr>\n";
+    out << "<tr><td>Alpha</td><td>" << alpha << "</td></tr>\n";
     out << "</table>\n";
     out << "<p>Data: 250 daily closes, Dec 1 2025 to Nov 30 2026.</p>\n";
+    // up next...: source? bit more formatting? add a couple sections on prereq knowledge? breaking down 
+    //             what the numbers mean for an investor? perhaps even some charts?
     out << "</body></html>\n";
 
     out.close();
 }
+
+
+
+
+
+
 
 
 
