@@ -30,8 +30,8 @@ double stdDev(double values[], int count, double mu);
 double covariance(double x[], double y[], int count, double muX, double muY);
 double getRiskFreeRate();
 // P5: output
-// void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
-//                   double beta, double rf, double costOfEquity, double alpha);
+void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
+                  double beta, double rf, double costOfEquity, double alpha);
 
 
 // ------------------ main ------------------
@@ -95,7 +95,7 @@ int main()
     double alpha = msftMean * 252 - costOfEquity;   // actual - expected
 
     // ---------P5: summary---------
-    // annualize (252 trading days/year): mean x 252, std dev x sqrt(252)
+    // annualize (252 trading dd/yyyy): mean x 252, std dev x sqrt(252)
 
     cout << fixed << setprecision(6);
     cout << "MSFT annual mean: " << msftMean * 252 << endl;
@@ -108,9 +108,9 @@ int main()
     cout << "Beta (MSFT vs SPY): " << beta << endl;
 
     // ---------P5: .html website---------
-    // writeResults(msftMean, msftSD, spyMean, spySD, beta, rf, costOfEquity, alpha);
-    // cout << "results written to results.html" << endl;
-    // cout << "run 'open results.html' to open the website on any browser" << endl;
+    writeResults(msftMean, msftSD, spyMean, spySD, beta, rf, costOfEquity, alpha);
+    cout << "results written to results.html" << endl;
+    cout << "run 'open results.html' to open the website on any browser" << endl;
     
 
     return 0;
@@ -196,11 +196,32 @@ double getRiskFreeRate()
     return rf;
 }
 // writes all results to results.html so they can be opened in a browse
-// void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
-//                 double beta, double rf, double costOfEquity, double alpha)
-//                  {
-//                      <code body here>
-//                  }
+void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
+                   double beta, double rf, double costOfEquity, double alpha)
+{
+    ofstream out("results.html");
+    if (!out.is_open())
+    {
+        cout << "could not write results.html" << endl;
+        return;
+    }
+
+    out << fixed << setprecision(4);
+    out << "<html><head><title>CAPM Risk Analyzer</title></head><body>\n";
+    out << "<h1>CAPM Risk Analyzer: MSFT vs SPY</h1>\n";
+    out << "<table border='1' cellpadding='6'>\n";
+    out << "<tr><th>Measure</th><th>Value</th></tr>\n";
+    out << "<tr><td>MSFT annual mean</td><td>" << msftMean * 252 << "</td></tr>\n";
+    out << "<tr><td>MSFT annual volatility</td><td>" << msftSD * sqrt(252) << "</td></tr>\n";
+    out << "<tr><td>SPY annual mean</td><td>" << spyMean * 252 << "</td></tr>\n";
+    out << "<tr><td>SPY annual volatility</td><td>" << spySD * sqrt(252) << "</td></tr>\n";
+    // up next...: beta, risk-free rate, cost of equity, alpha
+    out << "</table>\n";
+    out << "<p>Data: 250 daily closes, Dec 1 2025 to Nov 30 2026.</p>\n";
+    out << "</body></html>\n";
+
+    out.close();
+}
 
 
 
