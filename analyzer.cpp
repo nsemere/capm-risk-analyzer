@@ -1,10 +1,11 @@
-// ============================================================
-// CAPM Risk Analyzer
-// Natnael Semere | COSC 175 | Fall 2026
-// Reads 1 year of daily closes for a stock (MSFT) and the
-// market (SPY), then computes returns, volatility, beta,
-// and CAPM cost of equity. Writes results to results.html.
-// ============================================================
+// ==================================================================
+//                       NS | COSC 175 | F/2026        
+//              
+//   --------------------- CAPM Risk Analyzer ---------------------
+//      Reads 1 year of daily closes for a stock (MSFT) and the
+//       market (SPY), then computes returns, volatility, beta,
+//      and CAPM cost of equity. Writes results to results.html.
+// ==================================================================
 
 #include <string>
 #include <iostream>
@@ -24,16 +25,19 @@ int readPrices(string fileName, string dates[], double prices[]);
 // P2: returns, stats
 void computeReturns(double prices[], int n, double returns[]);
 double mean(double values[], int count);
-double stdDev(double values[], int count, double avg);
+double stdDev(double values[], int count, double mu);
 // P4: risk
 double covariance(double x[], double y[], int count, double muX, double muY);
-// up next...: double getRiskFreeRate();          // do-while until 0 <= rf <= 0.20
+double getRiskFreeRate();
 // P5: output
+// void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
+//                   double beta, double rf, double costOfEquity, double alpha);
 
 
 // ------------------ main ------------------
 int main()
 {
+    // ---------P1: data---------
     // read msft.csv and spy.csv into parrallel arrays
     string msftDates[MAX_ROWS];
     double msftPrices[MAX_ROWS];
@@ -83,26 +87,31 @@ int main()
     // ---------P4: beta---------
     double cov = covariance(msftReturns, spyReturns, r, msftMean, spyMean);
     double beta = cov / (spySD * spySD);
-    cout << "Beta (MSFT vs SPY): " << beta << endl;
-    
-    
     
     // ---------P4: CAPM---------
-    // up next...: rf             =   getRiskFreeRate()     (do-while, 0 to 0.20)
-    // up next...: marketReturn   =   spyMean * 252
-    // up next...: costOfEquity   =   rf + beta * (marketReturn - rf)
+    double rf = getRiskFreeRate();
+    double marketReturn = spyMean * 252;
+    double costOfEquity = rf + beta * (marketReturn - rf);
+    double alpha = msftMean * 252 - costOfEquity;   // actual - expected
 
     // ---------P5: summary---------
     // annualize (252 trading days/year): mean x 252, std dev x sqrt(252)
 
     cout << fixed << setprecision(6);
     cout << "MSFT annual mean: " << msftMean * 252 << endl;
-    cout << "MSFT annual vol:  " << msftSD * sqrt(252) << endl;
+    cout << "MSFT annual volatility (SD):  " << msftSD * sqrt(252) << endl;
     cout << "SPY annual mean: " << spyMean * 252 << endl;
-    cout << "SPY annual vol:  " << spySD * sqrt(252) << endl;
-    // up next...: beta, rf, cost of equity
+    cout << "SPY annual volatility (SD):  " << spySD * sqrt(252) << endl;
+    cout << "\nRisk-Free Rate: " << rf << endl;
+    cout << "Cost of Equity: " << costOfEquity << endl;
+    cout << "Alpha: " << alpha << endl;
+    cout << "Beta (MSFT vs SPY): " << beta << endl;
 
-    // ---------P5: website---------
+    // ---------P5: .html website---------
+    // writeResults(msftMean, msftSD, spyMean, spySD, beta, rf, costOfEquity, alpha);
+    // cout << "results written to results.html" << endl;
+    // cout << "run 'open results.html' to open the website on any browser" << endl;
+    
 
     return 0;
 }
@@ -176,10 +185,26 @@ double covariance(double x[], double y[], int count, double muX, double muY)
     }
     return sum / (count - 1);
 }
+double getRiskFreeRate()
+{
+    double rf;
+    do
+    {
+        cout << "\nEnter risk-free rate as a decimal (0 to 0.20): ";
+        cin >> rf;  // up next...: bug fixes (non-numeric input/input validation)
+    } while (rf < 0 || rf > 0.20);
+    return rf;
+}
+// writes all results to results.html so they can be opened in a browse
+// void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
+//                 double beta, double rf, double costOfEquity, double alpha)
+//                  {
+//                      <code body here>
+//                  }
 
 
 
-// up next...: getRiskFreeRate  do-while: prompt, read, repeat if outside 0-0.20
+
 
 
 
