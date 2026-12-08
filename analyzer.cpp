@@ -26,12 +26,12 @@ void computeReturns(double prices[], int n, double returns[]);
 double mean(double values[], int count);
 double stdDev(double values[], int count, double avg);
 // P4: risk
-// up next...: double covariance(double x[], double y[], int count, double meanX, double meanY);
+double covariance(double x[], double y[], int count, double muX, double muY);
 // up next...: double getRiskFreeRate();          // do-while until 0 <= rf <= 0.20
 // P5: output
 
 
-// ------------------- main -------------------
+// ------------------ main ------------------
 int main()
 {
     // read msft.csv and spy.csv into parrallel arrays
@@ -64,7 +64,7 @@ int main()
         }
     }
 
-    // P2: returns
+    // ---------P2: returns---------
     // daily % change: 250 prices -> 249 returns
     double msftReturns[MAX_ROWS];
     double spyReturns[MAX_ROWS];
@@ -72,32 +72,37 @@ int main()
     computeReturns(msftPrices, n, msftReturns);
     computeReturns(spyPrices, n, spyReturns);
 
-    // P2: stats
+    // ---------P2: stats---------
     int r = n - 1;  // number of returns (day 0 has no return)
 
     double msftMean = mean(msftReturns, r);
     double msftSD   = stdDev(msftReturns, r, msftMean);
-    // up next...: spyMean    =    mean of SPY returns
-    // up next...: spySD      =    std dev of SPY returns
+    double spyMean = mean(spyReturns, r);
+    double spySD   = stdDev(spyReturns, r, spyMean);
 
-    // P4: beta
-    // up next...: cov    =   covariance(MSFT returns, SPY returns, r, msftMean, spyMean)
-    // up next...: beta   =   cov / (spySD * spySD)
-
-    // P4: CAPM
+    // ---------P4: beta---------
+    double cov = covariance(msftReturns, spyReturns, r, msftMean, spyMean);
+    double beta = cov / (spySD * spySD);
+    cout << "Beta (MSFT vs SPY): " << beta << endl;
+    
+    
+    
+    // ---------P4: CAPM---------
     // up next...: rf             =   getRiskFreeRate()     (do-while, 0 to 0.20)
     // up next...: marketReturn   =   spyMean * 252
     // up next...: costOfEquity   =   rf + beta * (marketReturn - rf)
 
-    // P5: summary 
+    // ---------P5: summary---------
     // annualize (252 trading days/year): mean x 252, std dev x sqrt(252)
 
     cout << fixed << setprecision(6);
     cout << "MSFT annual mean: " << msftMean * 252 << endl;
     cout << "MSFT annual vol:  " << msftSD * sqrt(252) << endl;
-    // up next...: SPY mean + vol, beta, rf, cost of equity
+    cout << "SPY annual mean: " << spyMean * 252 << endl;
+    cout << "SPY annual vol:  " << spySD * sqrt(252) << endl;
+    // up next...: beta, rf, cost of equity
 
-    // P5: website
+    // ---------P5: website---------
 
     return 0;
 }
@@ -148,21 +153,33 @@ double mean(double values[], int count)
     }
     return sum / count;
 }
-double stdDev(double values[], int count, double avg)
+double stdDev(double values[], int count, double mu)
 {
     double sum = 0;
     for (int i = 0; i < count; i++)
     {
-        double diff = values[i] - avg;
+        double diff = values[i] - mu;
         sum += diff * diff;
     }
     double variance = sum / (count - 1);
     return sqrt(variance);
 
 }
-// up next...: covariance       same loop as stdDev, but diffX * diffY
+double covariance(double x[], double y[], int count, double muX, double muY)
+{
+    double sum = 0;
+    for (int i = 0; i < count; i++)
+    {
+        double diffX = x[i] - muX;
+        double diffY = y[i] - muY;
+        sum += diffX * diffY;
+    }
+    return sum / (count - 1);
+}
+
+
+
 // up next...: getRiskFreeRate  do-while: prompt, read, repeat if outside 0-0.20
-// up next...: writeResults     ofstream: open, check is_open, write HTML, close
 
 
 
