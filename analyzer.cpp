@@ -60,10 +60,10 @@ int main()
         cout << "error: not enough data to analyze" << endl;
         return 1;
     }
-        cout << "error. row counts differ." << endl;    // both files must have the same number of rows
+    // both files must have the same number of rows
     if (n != m)
     {
-        cout << "error. row counts differ.\nhint: error can be found on row " << endl;
+        cout << "error. row counts differ." << endl;
         return 1;
     }
     
@@ -75,7 +75,8 @@ int main()
             cout << "error. row dates differ.\nhint: error can be found on row " << i << endl;
             return 1;
         }
-    }       cout << "success!\n" << endl;
+    }       
+    cout << "success!\n" << endl;
 
     // ---------P2: returns---------
     // daily % change: 250 prices -> 249 returns
