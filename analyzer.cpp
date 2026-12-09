@@ -15,7 +15,7 @@
 
 using namespace std;
 
-const int MAX_ROWS = 350; //array size 
+const int MAX_ROWS = 350; // max rows per file: about 1 year of trading days plus room
 
 
 
@@ -38,7 +38,7 @@ void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
 int main()
 {
     cout << "------------------------------------------------------------" << endl;
-    cout << "--------------------Cost of Equity (CAPM)-------------------" << endl;
+    cout << "--------------------CAPM Risk Analyzer----------------------" << endl;
     cout << "------------------------------------------------------------" << endl;
 
     // ---------P1: data---------
@@ -53,17 +53,17 @@ int main()
     string spyDates[MAX_ROWS];
 
     int m = readPrices("spy.csv", spyDates, spyPrices);
-    cout << "read [" << m << "] rows" << endl;
+    cout << "read [" << m << "] rows\n" << endl;
     // need at least 3 prices per file (2 returns) to compute stats
     if (n < 3 || m < 3)
     {
-        cout << "error: not enough data to analyze" << endl;
+        cout << "error: not enough data to analyze\nending program.\n" << endl;
         return 1;
     }
     // both files must have the same number of rows
     if (n != m)
     {
-        cout << "error. row counts differ." << endl;
+        cout << "\nerror. row counts differ." << endl;
         return 1;
     }
     
@@ -72,7 +72,7 @@ int main()
     {        
         if (msftDates[i] != spyDates[i])
         {
-            cout << "error. row dates differ.\nhint: error can be found on row " << i << endl;
+            cout << "error. row dates differ.\nhint: error can be found on row " << i << endl << endl;
             return 1;
         }
     }       
@@ -129,6 +129,7 @@ int main()
 
 
 // ------------- definitions -------------
+// reads a date,close CSV into parallel arrays; returns rows read (0 if it can't open)
 int readPrices(string fileName, string dates[], double prices[])
 {
     ifstream in(fileName);
@@ -157,6 +158,8 @@ int readPrices(string fileName, string dates[], double prices[])
     in.close();
     return count;
 }
+
+// daily % change: returns[i-1] = today / yesterday - 1
 void computeReturns(double prices[], int n, double returns[])
 {
     for (int i = 1; i < n; i++)
@@ -164,6 +167,8 @@ void computeReturns(double prices[], int n, double returns[])
         returns[i - 1] = prices[i] / prices[i - 1] - 1;
     }
 }
+
+// average of the first count values
 double mean(double values[], int count)
 {
     double sum = 0;
@@ -173,6 +178,8 @@ double mean(double values[], int count)
     }
     return sum / count;
 }
+
+// sample standard deviation (divides by count - 1)
 double stdDev(double values[], int count, double mu)
 {
     double sum = 0;
@@ -185,6 +192,8 @@ double stdDev(double values[], int count, double mu)
     return sqrt(variance);
 
 }
+
+// sample covariance: do x and y move together?
 double covariance(double x[], double y[], int count, double muX, double muY)
 {
     double sum = 0;
@@ -196,6 +205,8 @@ double covariance(double x[], double y[], int count, double muX, double muY)
     }
     return sum / (count - 1);
 }
+
+// asks until the user enters a number from 0 to 0.20
 double getRiskFreeRate()
 {
     double rf;
@@ -212,6 +223,7 @@ double getRiskFreeRate()
         }    } while (rf < 0 || rf > 0.20);
     return rf;
 }
+
 // writes all results to results.html so they can be opened in a browser
 void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
                    double beta, double rf, double costOfEquity, double alpha)
@@ -224,7 +236,7 @@ void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
     }
 
     out << fixed << setprecision(4);
-    out << "<html><head><title>CAPM Risk Analyzer</title></head><body>\n";
+    out << "<!DOCTYPE html>\n<html><head><meta charset='utf-8'><title>CAPM Risk Analyzer</title></head><body>\n";
     out << "<h1>CAPM Risk Analyzer: MSFT vs SPY</h1>\n";
     out << "<table border='1' cellpadding='6'>\n";
     out << "<tr><th>Measure</th><th>Value</th></tr>\n";
@@ -238,22 +250,8 @@ void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
     out << "<tr><td>Alpha</td><td>" << alpha << "</td></tr>\n";
     out << "</table>\n";
     out << "<p>Data: 250 daily closes, Dec 1 2025 to Nov 30 2026.</p>\n";
-    // up next...: source? bit more formatting? add a couple sections on prereq knowledge? breaking down 
-    //             what the numbers mean for an investor? perhaps even some charts?
+    out << "<p>Sources: Nasdaq.com (prices), FRED DGS10 (risk-free rate).</p>\n";
     out << "</body></html>\n";
 
     out.close();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

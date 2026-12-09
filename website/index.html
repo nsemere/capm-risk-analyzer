@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAPM Risk Analyzer | Natnael Semere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1216;--panel:#171b21;--line:#2a3038;--ink:#e9edf1;--mute:#97a1ab;--msft:#4f9dff;--spy:#f2b84b;--red:#ff5a4f;--go:#2fd17c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0 0 .45em}
+h1{font-size:clamp(36px,6vw,64px);font-weight:800}
+h2{font-size:clamp(26px,3.6vw,38px);font-weight:800}
+h3{font-size:19px}
+p{margin:.3em 0 .9em;max-width:70ch}
+a{color:var(--msft)}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--panel);border:1px solid var(--line);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:#0a0c0f;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:.6em 0 1.1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+section{padding:clamp(40px,6vw,80px) 0;border-top:1px solid var(--line)}
+.lbl{color:var(--mute);font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.num{text-align:right;font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font:600 13px Inter;background:color-mix(in srgb,var(--go) 18%,transparent);color:var(--go)}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding-block:8px}
+nav b{font:800 16px "Inter Tight";margin-right:12px;white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter;padding:8px 10px;border-radius:6px}
+nav a:hover{background:var(--panel)}
+.hero{padding:clamp(40px,7vw,90px) 0 clamp(30px,5vw,60px)}
+.heroG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin-top:20px}
+.kpis div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpis b{display:block;font:800 30px/1.1 "Inter Tight";white-space:nowrap}
+@media(max-width:820px){.heroG{grid-template-columns:minmax(0,1fr)}}
+</style>
+<nav><div class="wrap"><b>CAPM Risk Analyzer</b><a href="#question">Question</a><a href="#how">How it works</a><a href="#finance">Finance</a><a href="#results">Results</a><a href="#guide">User guide</a><a href="#tests">Testing</a><a href="#about">About</a></div></nav>
+
+<header class="hero"><div class="wrap heroG">
+ <div>
+  <h1>How risky is Microsoft, really?</h1>
+  <p>A C++ program that reads a year of daily stock prices, measures how much a stock moves with the market, and estimates the return an investor should require for holding it, using the <b>Capital Asset Pricing Model (CAPM)</b>.</p>
+  <p class="lbl">For students and beginner investors learning how risk and return are measured. Built by Natnael Semere for COSC 175 (Fall 2026, Towson University).</p>
+  <div class="kpis">
+   <div><span class="lbl">Beta vs market</span><b>0.93</b></div>
+   <div><span class="lbl">Required return</span><b>8.41%</b></div>
+   <div><span class="lbl">Alpha</span><b style="color:var(--red)">−2.61%</b></div>
+  </div>
+ </div>
+ <div class="panel"><h3>Growth of $100, Dec 2025 to Nov 2026</h3><div class="fig" id="gFig"><svg id="gSvg" role="img" aria-label="Line chart: $100 in MSFT ends at about $100, $100 in SPY ends at about $108"></svg></div>
+  <p class="lbl" style="margin:8px 0 0"><span style="color:var(--msft)">■</span> MSFT &nbsp; <span style="color:var(--spy)">■</span> SPY (S&amp;P 500 ETF)</p></div>
+</div></header>
+
+<section id="question"><div class="wrap grid2">
+ <div><h2>The question</h2>
+  <p>If you buy Microsoft stock, what yearly return should you <b>demand</b> for the risk you're taking?</p>
+  <p>Investors use that number, called the <b>cost of equity</b>, to decide whether a stock is worth buying and to value companies. CAPM is the standard way to estimate it.</p></div>
+ <div class="panel"><h3>What the program does</h3>
+  <ul style="margin:0;padding-left:20px">
+   <li>Reads 250 daily closing prices each for MSFT and SPY from CSV files</li>
+   <li>Checks that both files opened, have enough rows, and line up date by date</li>
+   <li>Turns prices into 249 daily returns, then computes mean and volatility</li>
+   <li>Computes beta from covariance</li>
+   <li>Asks for the risk-free rate, rejecting bad input, then computes cost of equity and alpha</li>
+   <li>Prints a summary and writes <code>results.html</code></li>
+  </ul></div>
+</div></section>
+
+<style>
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:18px 0}
+.step{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--msft);border-radius:10px;padding:12px}
+.step b{display:block;font:800 15px "Inter Tight";margin-bottom:4px}
+.step span{font-size:13px;color:var(--mute)}
+.step code{font-size:12px}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.topics{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="how"><div class="wrap">
+ <h2>How it works</h2>
+ <p>Seven functions, run in order. Each step uses the output of the one before it.</p>
+ <div class="pipe">
+  <div class="step"><b>1. Read</b><code>readPrices()</code><br><span>CSV → parallel arrays of dates and prices</span></div>
+  <div class="step"><b>2. Validate</b><span>Files open, ≥ 3 rows, same row count, same date on every row</span></div>
+  <div class="step"><b>3. Returns</b><code>computeReturns()</code><br><span>250 prices → 249 daily % changes</span></div>
+  <div class="step"><b>4. Stats</b><code>mean()</code> <code>stdDev()</code><br><span>Typical day and how bumpy</span></div>
+  <div class="step"><b>5. Risk</b><code>covariance()</code> <code>getRiskFreeRate()</code><br><span>Beta, CAPM, alpha</span></div>
+  <div class="step"><b>6. Output</b><code>writeResults()</code><br><span>Console summary + results.html</span></div>
+ </div>
+ <h3 style="margin-top:28px">The three course topics</h3>
+ <div class="topics">
+  <div class="panel"><h3>File processing</h3><p class="lbl" style="margin:0">Reads both CSVs with <code>ifstream</code>, checks <code>is_open()</code>, skips the header with <code>getline</code>. Writes <code>results.html</code> with <code>ofstream</code>.</p></div>
+  <div class="panel"><h3>Arrays and searching</h3><p class="lbl" style="margin:0">Dates, prices and returns live in parallel arrays. A loop scans both date arrays to find any row that doesn't match. Every statistic loops through an array.</p></div>
+  <div class="panel"><h3>Functions and decomposition</h3><p class="lbl" style="margin:0">Seven functions, each with one job: void ones fill arrays or write files, value-returning ones compute a number. Arrays pass to functions by reference.</p></div>
+ </div>
+ <p class="lbl" style="margin-top:14px">They connect in a loop: file processing fills the arrays, functions turn the arrays into results, and file processing writes the results back out.</p>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card .f{font:600 15px "JetBrains Mono",monospace;background:#0a0c0f;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0 10px;overflow-x:auto;white-space:nowrap}
+@media(max-width:820px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="finance"><div class="wrap">
+ <h2>The finance, in four steps</h2>
+ <div class="cards">
+  <div class="card"><h3>1. Returns</h3><div class="f">return = today ÷ yesterday − 1</div><p>A $3 move means more for a $50 stock than a $490 one, so prices are turned into % changes. Dec 2: 490.00 ÷ 486.74 − 1 = <b>+0.67%</b>.</p></div>
+  <div class="card"><h3>2. Volatility</h3><div class="f">σ = √( Σ(r − mean)² ÷ (n − 1) )</div><p>The standard deviation of returns: how bumpy the ride is. Yearly volatility = daily × √252. MSFT: <b>34.1%</b>. SPY: <b>15.1%</b>.</p></div>
+  <div class="card"><h3>3. Beta</h3><div class="f">β = cov(MSFT, SPY) ÷ var(SPY)</div><p>When the market moves 1%, how much does the stock move? MSFT's beta is <b>0.93</b>: slightly less than the market.</p></div>
+  <div class="card"><h3>4. CAPM</h3><div class="f">cost of equity = rf + β × (market − rf)</div><p>A safe return plus extra pay for market risk. With a 5.06% Treasury rate: 5.06% + 0.93 × (8.68% − 5.06%) = <b>8.41%</b>.</p></div>
+ </div>
+</div></section>
+
+<style>
+.rgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+@media(max-width:900px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="results"><div class="wrap">
+ <h2>Results: twice as bumpy, but beta under 1</h2>
+ <div class="rgrid">
+  <div class="panel scroll"><table>
+   <tr><th>Measure</th><th style="text-align:right">Value</th></tr>
+   <tr><td>MSFT annual mean return</td><td class="num">5.80%</td></tr>
+   <tr><td>MSFT annual volatility</td><td class="num">34.11%</td></tr>
+   <tr><td>SPY annual mean return</td><td class="num">8.68%</td></tr>
+   <tr><td>SPY annual volatility</td><td class="num">15.06%</td></tr>
+   <tr><td>Beta</td><td class="num">0.9265</td></tr>
+   <tr><td>Risk-free rate (10-yr Treasury)</td><td class="num">5.06%</td></tr>
+   <tr><td>Cost of equity (CAPM)</td><td class="num">8.41%</td></tr>
+   <tr><td>Alpha</td><td class="num" style="color:var(--red)">−2.61%</td></tr>
+  </table><p class="lbl" style="margin:10px 0 0">250 daily closes, Dec 1 2025 to Nov 30 2026. The program's own output page: <a href="../results.html">results.html</a></p></div>
+  <div class="panel"><h3>Each dot is one day</h3><div class="fig" id="sFig" style="min-height:360px"><svg id="sSvg" role="img" aria-label="Scatter of MSFT vs SPY daily returns with a best-fit line of slope 0.93"></svg></div>
+   <p class="lbl" style="margin:8px 0 0">The slope of the line is beta. Red dots are the two earnings days.</p></div>
+ </div>
+ <div class="grid2" style="margin-top:24px">
+  <div class="panel"><h3>Why is beta below 1?</h3><p>MSFT swung about <b>2.3×</b> as much as the market, but only about <b>17%</b> of its daily movement followed the market. The rest was Microsoft's own news, like the <b>−10.0%</b> earnings day on Jan 29 and the <b>+15.5%</b> day on Jul 30.</p><p style="margin:0">Beta only measures the market part. Company-specific risk can be diversified away by owning many stocks, so CAPM doesn't pay for it.</p></div>
+  <div class="panel"><h3>Why did MSFT make almost nothing?</h3><p>Its average daily return works out to <b>+5.8%</b> a year, yet $100 became <b>$100.10</b>. Big swings cost money: up 10% then down 10% leaves you at $99.</p><p style="margin:0">Rule of thumb: actual growth ≈ average − volatility² ÷ 2 = 5.80% − 5.82% ≈ <b>0%</b>. That's what happened.</p></div>
+ </div>
+</div></section>
+
+<section id="guide"><div class="wrap grid2">
+ <div><h2>User guide</h2>
+  <ol style="padding-left:20px">
+   <li>Put <code>analyzer.cpp</code>, <code>msft.csv</code> and <code>spy.csv</code> in one folder.</li>
+   <li>Open a terminal in that folder and compile: <code>g++ analyzer.cpp -o analyzer</code></li>
+   <li>Run it: <code>./analyzer</code></li>
+   <li>Enter the risk-free rate as a decimal between 0 and 0.20, for example <code>0.0506</code>. Anything else is rejected and you're asked again.</li>
+   <li>Open the results page: <code>open results.html</code> (Mac) or double-click the file.</li>
+  </ol>
+  <p class="lbl">To analyze a different stock, replace <code>msft.csv</code> with that stock's prices in the same <code>date,close</code> format, oldest first, with the same dates as <code>spy.csv</code>.</p></div>
+ <div><h3>Sample run <span class="lbl">(separator lines shortened)</span></h3>
+<pre>read [250] rows
+read [250] rows
+success!
+
+Enter risk-free rate as a decimal (0 to 0.20): abc
+Enter risk-free rate as a decimal (0 to 0.20): 0.35
+Enter risk-free rate as a decimal (0 to 0.20): 0.0506
+
+MSFT annual mean: 0.057998
+MSFT annual volatility (SD):  0.341111
+SPY annual mean: 0.086766
+SPY annual volatility (SD):  0.150644
+
+Risk-Free Rate: 0.050600
+Cost of Equity: 0.084109
+Alpha: -0.026111
+Beta (MSFT vs SPY): 0.926539
+results written to results.html</pre></div>
+</div></section>
+
+<section id="tests"><div class="wrap">
+ <h2>Testing: 5 of 5 pass</h2>
+ <div class="panel scroll"><table>
+  <tr><th>#</th><th>Test</th><th>Input</th><th>Expected</th><th>Actual</th><th>Result</th></tr>
+  <tr><td>1</td><td>Normal run</td><td>rf = 0.0506</td><td>Beta ≈ 0.9265, cost of equity ≈ 0.0841</td><td>0.926539, 0.084109, results.html written</td><td><span class="pill">Pass</span></td></tr>
+  <tr><td>2</td><td>Mismatched dates</td><td>One SPY date changed</td><td>Error naming the row, stops</td><td>"row dates differ … row 4"</td><td><span class="pill">Pass</span></td></tr>
+  <tr><td>3</td><td>Missing file</td><td>spy.csv removed</td><td>Error, stops</td><td>"could not open spy.csv", "not enough data"</td><td><span class="pill">Pass</span></td></tr>
+  <tr><td>4</td><td>Rate out of range</td><td>0.35, −0.01, 0.0506</td><td>Rejects two, accepts third</td><td>Asked 3 times, then 0.084109</td><td><span class="pill">Pass</span></td></tr>
+  <tr><td>5</td><td>Rate not a number</td><td>abc, 0.0506</td><td>Rejects, then accepts</td><td>Asked 2 times, then rf 0.0506</td><td><span class="pill">Pass</span></td></tr>
+ </table></div>
+</div></section>
+
+<section id="about"><div class="wrap grid2">
+ <div><h2>Limitations</h2>
+  <ul style="padding-left:20px">
+   <li><b>One year of data.</b> Another year could give a very different market return and beta.</li>
+   <li><b>SPY stands in for the market.</b> CAPM's market means all investable assets.</li>
+   <li><b>Beta is sensitive.</b> Removing the two earnings days drops it from 0.93 to about 0.81.</li>
+   <li><b>Prices may exclude dividends,</b> slightly understating returns.</li>
+   <li><b>Fixed file names</b> and a 350-row limit.</li>
+  </ul></div>
+ <div><h2>About</h2>
+  <p><b>Natnael Semere</b> · Economics (Mathematical Economics) major, Computer Science minor · Towson University. COSC 175.007, Fall 2026.</p>
+  <p class="lbl"><b>Sources:</b> price data from Nasdaq.com historical quotes; risk-free rate from the 10-year Treasury yield (FRED series DGS10, Dec 1 2026).</p>
+  <p class="lbl"><b>Built with:</b> the C++ program was written by me. This website was built with help from Claude (Anthropic), an AI tool, which the course allows for the website. Charts are drawn in the browser from the same CSV data the program uses. No templates or outside images.</p></div>
+</div></section>
+<footer class="wrap lbl" style="padding-block:28px">CAPM Risk Analyzer · COSC 175 Final Project · Fall 2026</footer>
+<script>
+const DATES=["2025-12-01", "2025-12-02", "2025-12-03", "2025-12-04", "2025-12-05", "2025-12-08", "2025-12-09", "2025-12-10", "2025-12-11", "2025-12-12", "2025-12-15", "2025-12-16", "2025-12-17", "2025-12-18", "2025-12-19", "2025-12-22", "2025-12-23", "2025-12-24", "2025-12-26", "2025-12-29", "2025-12-30", "2025-12-31", "2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16", "2026-01-20", "2026-01-21", "2026-01-22", "2026-01-23", "2026-01-26", "2026-01-27", "2026-01-28", "2026-01-29", "2026-01-30", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06", "2026-02-09", "2026-02-10", "2026-02-11", "2026-02-12", "2026-02-13", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-23", "2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-03-02", "2026-03-03", "2026-03-04", "2026-03-05", "2026-03-06", "2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13", "2026-03-16", "2026-03-17", "2026-03-18", "2026-03-19", "2026-03-20", "2026-03-23", "2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30", "2026-05-01", "2026-05-04", "2026-05-05", "2026-05-06", "2026-05-07", "2026-05-08", "2026-05-11", "2026-05-12", "2026-05-13", "2026-05-14", "2026-05-15", "2026-05-18", "2026-05-19", "2026-05-20", "2026-05-21", "2026-05-22", "2026-05-26", "2026-05-27", "2026-05-28", "2026-05-29", "2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04", "2026-06-05", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30"];const MSFT=[486.74, 490.0, 477.73, 480.84, 483.16, 491.02, 492.02, 478.56, 483.47, 478.53, 474.82, 476.39, 476.12, 483.98, 485.92, 484.92, 486.85, 488.02, 487.71, 487.1, 487.48, 483.62, 472.94, 472.85, 478.51, 483.47, 478.11, 479.28, 477.18, 470.67, 459.38, 456.66, 459.86, 454.52, 444.11, 451.14, 465.95, 470.28, 480.58, 481.63, 433.5, 430.29, 423.37, 411.21, 414.19, 393.67, 401.14, 413.6, 413.27, 404.37, 401.84, 401.32, 396.86, 399.6, 398.46, 397.23, 384.47, 389.0, 400.6, 401.72, 392.74, 398.55, 403.93, 405.2, 410.68, 408.96, 409.41, 405.76, 404.88, 401.86, 395.55, 399.95, 399.41, 391.79, 389.02, 381.87, 383.0, 372.74, 371.04, 365.97, 356.77, 358.96, 370.17, 369.37, 373.46, 372.88, 372.29, 374.33, 373.07, 370.87, 384.37, 393.11, 411.22, 420.26, 422.79, 424.16, 432.92, 415.75, 424.62, 424.82, 429.25, 424.46, 407.78, 414.44, 413.62, 411.38, 413.96, 420.77, 415.12, 412.66, 407.77, 405.21, 409.43, 421.92, 423.54, 417.42, 421.06, 419.09, 418.57, 416.03, 412.67, 426.99, 450.24, 460.52, 441.31, 427.34, 428.05, 416.67, 411.74, 403.41, 397.36, 390.34, 390.74, 399.76, 393.83, 378.91, 379.4, 367.34, 373.94, 365.46, 352.83, 372.97, 368.57, 373.02, 384.28, 390.49, 386.74, 388.84, 383.34, 384.36, 385.1, 390.99, 384.93, 395.63, 401.1, 393.82, 402.29, 397.75, 390.34, 381.58, 381.7, 389.1, 393.35, 390.54, 451.1, 464.72, 487.65, 492.81, 487.46, 499.86, 499.99, 506.06, 503.81, 492.43, 496.88, 495.4, 480.35, 481.63, 484.31, 481.15, 483.24, 487.31, 491.71, 496.37, 505.06, 513.53, 507.29, 501.02, 496.82, 510.12, 499.7, 493.95, 491.65, 492.44, 495.63, 505.41, 497.12, 490.3, 497.75, 493.78, 501.61, 498.0, 500.59, 497.93, 516.17, 509.22, 508.96, 512.9, 512.8, 517.53, 525.18, 529.3, 529.76, 522.61, 535.07, 541.15, 543.45, 533.69, 539.44, 529.05, 533.52, 531.87, 532.95, 521.08, 524.51, 532.6, 531.33, 531.01, 530.14, 521.91, 507.12, 520.99, 555.8, 535.93, 530.61, 545.18, 533.16, 521.125, 523.0, 523.88, 517.99, 506.24, 508.29, 498.3, 484.52, 492.5, 496.13, 489.93, 492.85, 487.2];const SPY=[680.27, 681.53, 683.89, 684.39, 685.69, 683.63, 683.04, 687.57, 689.17, 681.76, 680.73, 678.87, 671.4, 676.47, 680.59, 684.83, 687.96, 690.38, 690.31, 687.85, 687.01, 681.92, 683.17, 687.72, 691.81, 689.58, 689.51, 694.07, 695.16, 693.77, 690.36, 692.24, 691.66, 677.58, 685.4, 688.98, 689.23, 692.73, 695.49, 695.42, 694.04, 691.97, 695.41, 689.53, 686.19, 677.62, 690.62, 693.95, 692.12, 691.96, 681.27, 681.75, 682.85, 686.29, 684.48, 689.43, 682.39, 687.35, 693.15, 689.3, 685.99, 686.38, 680.33, 685.13, 681.31, 672.38, 678.27, 677.18, 676.33, 666.06, 662.29, 669.03, 670.79, 661.43, 659.8, 648.57, 655.38, 653.18, 656.82, 645.09, 634.09, 631.97, 650.34, 655.24, 655.83, 658.93, 659.22, 676.01, 679.91, 679.46, 686.1, 694.46, 699.94, 701.66, 710.14, 704.08, 711.21, 708.45, 713.94, 715.17, 711.69, 711.58, 718.66, 720.65, 718.01, 723.77, 733.83, 731.58, 737.62, 739.3, 738.18, 742.31, 748.17, 739.17, 738.65, 733.73, 741.25, 742.72, 745.64, 750.59, 750.46, 754.6, 756.48, 758.54, 759.57, 754.24, 757.09, 737.55, 739.22, 737.05, 725.43, 737.76, 741.75, 754.83, 750.33, 740.96, 746.74, 744.39, 733.58, 733.24, 734.3, 728.99, 741.0, 746.77, 745.76, 744.78, 751.28, 747.71, 745.4, 751.71, 754.95, 749.17, 751.83, 754.81, 750.72, 743.29, 742.09, 748.28, 747.41, 738.18, 738.93, 739.09, 740.86, 729.46, 741.69, 747.03, 757.67, 771.33, 769.79, 768.56, 773.26, 773.03, 770.56, 772.49, 777.88, 776.34, 772.67, 767.45, 769.06, 762.6, 765.72, 763.47, 765.91, 766.08, 771.1, 769.35, 767.05, 761.78, 765.16, 773.17, 770.19, 765.96, 762.4, 757.83, 764.29, 760.88, 757.39, 754.05, 762.6, 761.69, 773.5, 773.38, 767.81, 767.18, 771.35, 765.61, 764.2, 762.63, 763.99, 769.64, 774.83, 779.09, 777.22, 773.93, 778.57, 778.1, 778.01, 769.6, 771.79, 763.25, 766.48, 769.05, 773.09, 763.96, 759.97, 765.37, 769.66, 772.31, 769.36, 755.72, 752.1, 754.35, 766.81, 733.0, 735.29, 752.69, 749.92, 759.81, 757.12, 754.37, 739.95, 732.44, 730.2, 715.87, 689.81, 722.29, 718.78, 716.7, 728.32, 732.92];
+{
+const $=id=>document.getElementById(id);
+const ret=p=>p.slice(1).map((v,i)=>v/p[i]-1);
+const RM=ret(MSFT),RS=ret(SPY),RD=DATES.slice(1);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+
+const drawG=()=>{const s=$('gSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const l=44,r=58,t=12,b=28,n=MSFT.length;
+ const gm=MSFT.map(v=>100*v/MSFT[0]),gs=SPY.map(v=>100*v/SPY[0]);
+ const lo=70,hi=120,x=i=>l+i*(W-l-r)/(n-1),y=v=>t+(hi-v)/(hi-lo)*(H-t-b);
+ let g='';[70,80,90,100,110,120].forEach(v=>g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v===100?'stroke-dasharray="4 4" stroke="#55606b"':''}/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">$${v}</text>`);
+ const path=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+ g+=`<path d="${path(gs)}" fill="none" stroke="var(--spy)" stroke-width="2.2"/><path d="${path(gm)}" fill="none" stroke="var(--msft)" stroke-width="2.2"/>`;
+ g+=`<text x="${x(n-1)+6}" y="${y(gs[n-1])+4}" style="fill:var(--spy)">$${gs[n-1].toFixed(0)}</text><text x="${x(n-1)+6}" y="${y(gm[n-1])+4}" style="fill:var(--msft)">$${gm[n-1].toFixed(0)}</text>`;
+ const ticks=W<520?[0,124,249]:[0,62,124,186,249];ticks.forEach(i=>{const d=new Date(DATES[i]+'T12:00:00');g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${d.toLocaleString('en-US',{month:'short'})} ${String(d.getFullYear()).slice(2)}</text>`});
+ s.innerHTML=g};
+const ro1=new ResizeObserver(drawG);ro1.observe($('gSvg'));
+
+const ER=new Set([RD.indexOf('2026-07-30'),RD.indexOf('2026-01-29')]);
+const drawS=()=>{const s=$('sSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const mx=mean(RS),my=mean(RM);let c=0,v=0;for(let i=0;i<RS.length;i++){c+=(RS[i]-mx)*(RM[i]-my);v+=(RS[i]-mx)**2}
+ const b=c/v,a=my-b*mx,l=46,r=14,t=14,bt=34,xl=.05,yl=.16;
+ const X=q=>l+(q+xl)/(2*xl)*(W-l-r),Y=q=>t+(yl-q)/(2*yl)*(H-t-bt);
+ let g='';[-.04,-.02,0,.02,.04].forEach(q=>g+=`<line x1="${X(q)}" x2="${X(q)}" y1="${t}" y2="${H-bt}" stroke="var(--line)"/><text x="${X(q)}" y="${H-bt+16}" text-anchor="middle">${(q*100).toFixed(0)}%</text>`);
+ [-.15,-.1,-.05,0,.05,.1,.15].forEach(q=>g+=`<line x1="${l}" x2="${W-r}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(q)+4}" text-anchor="end">${(q*100).toFixed(0)}%</text>`);
+ RS.forEach((q,i)=>{const e=ER.has(i);g+=`<circle cx="${X(q)}" cy="${Y(RM[i])}" r="${e?6.5:3.2}" fill="${e?'var(--red)':'var(--msft)'}" fill-opacity="${e?1:.55}"/>`});
+ g+=`<line x1="${X(-xl)}" y1="${Y(a-b*xl)}" x2="${X(xl)}" y2="${Y(a+b*xl)}" stroke="var(--ink)" stroke-width="2.5"/>`;
+ g+=`<text x="${X(.045)}" y="${Y(a+b*.045)-10}" text-anchor="end" style="fill:var(--ink);font-weight:600">slope = beta ${b.toFixed(2)}</text>`;
+ g+=`<text x="${W-r}" y="${H-4}" text-anchor="end">SPY daily return</text><text x="${l+4}" y="${t+12}">MSFT daily return</text>`;
+ s.innerHTML=g};
+const ro2=new ResizeObserver(drawS);ro2.observe($('sSvg'));
+}
+</script></body></html>
