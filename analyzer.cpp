@@ -42,7 +42,7 @@ int main()
     cout << "------------------------------------------------------------" << endl;
 
     // ---------P1: data---------
-    // read msft.csv and spy.csv into parrallel arrays
+    // read msft.csv and spy.csv into parallel arrays
     string msftDates[MAX_ROWS];
     double msftPrices[MAX_ROWS];
 
@@ -54,10 +54,13 @@ int main()
 
     int m = readPrices("spy.csv", spyDates, spyPrices);
     cout << "read [" << m << "] rows" << endl;
-    cout << "success!\n" << endl;
-
-
-    // both files must have the same number of rows
+    // need at least 3 prices per file (2 returns) to compute stats
+    if (n < 3 || m < 3)
+    {
+        cout << "error: not enough data to analyze" << endl;
+        return 1;
+    }
+        cout << "error. row counts differ." << endl;    // both files must have the same number of rows
     if (n != m)
     {
         cout << "error. row counts differ.\nhint: error can be found on row " << endl;
@@ -72,7 +75,7 @@ int main()
             cout << "error. row dates differ.\nhint: error can be found on row " << i << endl;
             return 1;
         }
-    }
+    }       cout << "success!\n" << endl;
 
     // ---------P2: returns---------
     // daily % change: 250 prices -> 249 returns
@@ -101,7 +104,7 @@ int main()
     double alpha = msftMean * 252 - costOfEquity;   // actual - expected
 
     // ---------P5: summary---------
-    // annualize (252 trading dd/yyyy): mean x 252, std dev x sqrt(252)
+    // annualize (252 trading days/year): mean x 252, std dev x sqrt(252)
 
     cout << fixed << setprecision(6);
     cout << "\nMSFT annual mean: " << msftMean * 252 << endl;
@@ -199,11 +202,16 @@ double getRiskFreeRate()
     {
         cout << "------------------------------------------------------------" << endl;
         cout << "Enter risk-free rate as a decimal (0 to 0.20): ";
-        cin >> rf;  // up next...: bug fixes (e.g., non-numeric input/input validation)
-    } while (rf < 0 || rf > 0.20);
+        cin >> rf;
+        if (cin.fail())             // user typed something that isn't a number
+        {
+            cin.clear();            // reset cin so it can read again
+            cin.ignore(1000, '\n'); // throw away the bad input
+            rf = -1;                // forces the loop to ask again
+        }    } while (rf < 0 || rf > 0.20);
     return rf;
 }
-// writes all results to results.html so they can be opened in a browse
+// writes all results to results.html so they can be opened in a browser
 void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
                    double beta, double rf, double costOfEquity, double alpha)
 {
@@ -225,7 +233,7 @@ void writeResults(double msftMean, double msftSD, double spyMean, double spySD,
     out << "<tr><td>SPY annual volatility</td><td>" << spySD * sqrt(252) << "</td></tr>\n";
     out << "<tr><td>Beta</td><td>" << beta << "</td></tr>\n";
     out << "<tr><td>Risk-free rate</td><td>" << rf << "</td></tr>\n";
-    out << "<tr><td>CAPM</td><td>" << costOfEquity << "</td></tr>\n";
+    out << "<tr><td>Cost of equity (CAPM)</td><td>" << costOfEquity << "</td></tr>\n";
     out << "<tr><td>Alpha</td><td>" << alpha << "</td></tr>\n";
     out << "</table>\n";
     out << "<p>Data: 250 daily closes, Dec 1 2025 to Nov 30 2026.</p>\n";
